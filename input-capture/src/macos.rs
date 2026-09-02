@@ -366,14 +366,19 @@ fn get_events(
                     result.push(CaptureEvent::Input(Event::Pointer(PointerEvent::Axis {
                         time: 0,
                         axis: 0, // Vertical
-                        value: v as f64,
+                        // CoreGraphics reports positive deltas for upward and
+                        // leftward scrolling, while the internal representation
+                        // follows the libinput convention of positive = down
+                        // and positive = right. Negate both axes.
+                        value: -v as f64,
                     })));
                 }
                 if h != 0 {
                     result.push(CaptureEvent::Input(Event::Pointer(PointerEvent::Axis {
                         time: 0,
                         axis: 1, // Horizontal
-                        value: h as f64,
+                        // See the note above.
+                        value: -h as f64,
                     })));
                 }
             } else {
@@ -386,7 +391,9 @@ fn get_events(
                     result.push(CaptureEvent::Input(Event::Pointer(
                         PointerEvent::AxisDiscrete120 {
                             axis: 0, // Vertical
-                            value: V120_STEPS_PER_LINE * v as i32,
+                            // See the note above: negate to reach the
+                            // libinput positive = down convention.
+                            value: -(V120_STEPS_PER_LINE * v as i32),
                         },
                     )));
                 }
@@ -394,7 +401,8 @@ fn get_events(
                     result.push(CaptureEvent::Input(Event::Pointer(
                         PointerEvent::AxisDiscrete120 {
                             axis: 1, // Horizontal
-                            value: V120_STEPS_PER_LINE * h as i32,
+                            // See the note above.
+                            value: -(V120_STEPS_PER_LINE * h as i32),
                         },
                     )));
                 }
